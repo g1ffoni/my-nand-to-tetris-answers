@@ -1,5 +1,4 @@
-﻿
-if (args.Length != 1)
+﻿if (args.Length != 1)
 {
     Console.Error.WriteLine("Usage: HackAssembler <file.asm>");
     return 1;

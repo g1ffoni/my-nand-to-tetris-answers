@@ -1,0 +1,2 @@
+All tests pass, but i'm not satisfied with the code, it feels poorly organized to me.
+It's ok, i'll try redoing it from scratch when next chapter comes by.
