@@ -26,16 +26,22 @@ public partial class CodeWriter
     // return label
     private string Call(string function, int nArgs)
     {
+        var pushRegister = (string register) =>
+            $"""
+            @{register}
+            D=M
+            {PushD}
+            """;
         string returnLabel = NextReturnLabel();
 
         return $"""
         @{returnLabel}
         D=A
         {PushD}
-        {PushRegister("LCL")}
-        {PushRegister("ARG")}
-        {PushRegister("THIS")}
-        {PushRegister("THAT")}
+        {pushRegister("LCL")}
+        {pushRegister("ARG")}
+        {pushRegister("THIS")}
+        {pushRegister("THAT")}
 
         @{5 + nArgs}
         D=A
@@ -62,8 +68,19 @@ public partial class CodeWriter
     // set SP to (ARG + 1)
     // restore THAT, THIS, ARG, LCL from the call frame
     // goto the saved return address
-    private string Return() =>
-        $"""
+    private string Return()
+    {
+
+        var restoreRegister = (string register) =>
+            $"""
+            @R13
+            AM=M-1
+            D=M
+            @{register}
+            M=D
+            """;
+
+        return $"""
         @LCL
         D=M
         @R13
@@ -87,30 +104,14 @@ public partial class CodeWriter
         @SP
         M=D
 
-        {RestoreRegister("THAT")}
-        {RestoreRegister("THIS")}
-        {RestoreRegister("ARG")}
-        {RestoreRegister("LCL")}
+        {restoreRegister("THAT")}
+        {restoreRegister("THIS")}
+        {restoreRegister("ARG")}
+        {restoreRegister("LCL")}
 
         @R14
         A=M
         0;JMP
         """;
-
-
-    private string PushRegister(string register) =>
-        $"""
-        @{register}
-        D=M
-        {PushD}
-        """;
-
-    private string RestoreRegister(string register) =>
-        $"""
-        @R13
-        AM=M-1
-        D=M
-        @{register}
-        M=D
-        """;
+    }
 }
