@@ -1,0 +1,141 @@
+class Life {
+    field Grid grid;
+    field Renderer renderer;
+    field int cursorRow, cursorColumn;
+    field boolean running;
+    field boolean cursorOn;
+    field int blinkCount;
+
+    constructor Life new() {
+        let grid = Grid.new();
+        let renderer = Renderer.new();
+        let cursorRow = 16;
+        let cursorColumn = 32;
+        let running = false;
+        let cursorOn = true;
+        let blinkCount = 0;
+        return this;
+    }
+
+    method void dispose() {
+        do grid.dispose();
+        do renderer.dispose();
+        do Memory.deAlloc(this);
+        return;
+    }
+
+    method void run() {
+        var int key, lastKey;
+        let lastKey = 0;
+
+        do renderer.drawGrid(grid);
+        do showCursor();
+
+        while (true) {
+            let key = Keyboard.keyPressed();
+
+            if (~(key = lastKey)) {
+                let lastKey = key;
+                if (~(key = 0)) {
+                    do handleKey(key);
+                }
+            } else {
+                if (isArrow(key)) {
+                    do handleKey(key);
+                }
+            }
+
+            if (running) {
+                do grid.calculateNextGeneration();
+                do renderer.drawChanges(grid);
+                do grid.swapGenerations();
+            } else {
+                do blinkCursor();
+            }
+        }
+
+        return;
+    }
+
+    method boolean isArrow(int key) {
+        return (key > 129) & (key < 134);
+    }
+
+    method void handleKey(int key) {
+        if (key = 128) {
+            if (running) {
+                do reset();
+            } else {
+                do start();
+            }
+        }
+
+        if (~running) {
+            if (key = 130) { do moveCursor(cursorRow, cursorColumn - 1); }
+            if (key = 131) { do moveCursor(cursorRow - 1, cursorColumn); }
+            if (key = 132) { do moveCursor(cursorRow, cursorColumn + 1); }
+            if (key = 133) { do moveCursor(cursorRow + 1, cursorColumn); }
+            if (key = 32)  { do toggle(); }
+        }
+
+        return;
+    }
+
+    method void start() {
+        do grid.savePattern();
+        let running = true;
+        let cursorOn = false;
+        do renderer.drawCell(cursorRow, cursorColumn, grid.getCell(cursorRow, cursorColumn));
+        return;
+    }
+
+    method void reset() {
+        do grid.restorePattern();
+        let running = false;
+        do renderer.drawGrid(grid);
+        do showCursor();
+        return;
+    }
+
+    method void toggle() {
+        do grid.toggleCell(cursorRow, cursorColumn);
+        do showCursor();
+        return;
+    }
+
+    method void moveCursor(int row, int column) {
+        if ((row < 0) | (row > 31) | (column < 0) | (column > 63)) {
+            return;
+        }
+
+        do renderer.drawCell(cursorRow, cursorColumn, grid.getCell(cursorRow, cursorColumn));
+        let cursorRow = row;
+        let cursorColumn = column;
+        do showCursor();
+        do Sys.wait(80);
+        return;
+    }
+
+    method void showCursor() {
+        let cursorOn = true;
+        let blinkCount = 0;
+        do renderer.drawCursorCell(cursorRow, cursorColumn, grid.getCell(cursorRow, cursorColumn));
+        return;
+    }
+
+    method void blinkCursor() {
+        let blinkCount = blinkCount + 1;
+        if (blinkCount > 150) {
+            let blinkCount = 0;
+            if (cursorOn) {
+                let cursorOn = false;
+                do renderer.drawCell(cursorRow, cursorColumn, grid.getCell(cursorRow, cursorColumn));
+            } else {
+                let cursorOn = true;
+                do renderer.drawCursorCell(cursorRow, cursorColumn, grid.getCell(cursorRow, cursorColumn));
+            }
+        }
+        do Sys.wait(1);
+        return;
+    }
+}

@@ -1,0 +1,97 @@
+class Renderer {
+    constructor Renderer new() {
+        return this;
+    }
+
+    method void dispose() {
+        do Memory.deAlloc(this);
+        return;
+    }
+
+    method void drawGrid(Grid grid) {
+        var Array cells;
+        var int rows, columns, stride, row, column, index;
+
+        let cells = grid.getCurrentGeneration();
+        let rows = grid.getRows();
+        let columns = grid.getColumns();
+        let stride = grid.getStride();
+
+        do Screen.clearScreen();
+
+        let index = stride + 1;
+        let row = 0;
+
+        while (row < rows) {
+            let column = 0;
+
+            while (column < columns) {
+                if (cells[index] = 1) {
+                    do drawCell(row, column, 1);
+                }
+
+                let index = index + 1;
+                let column = column + 1;
+            }
+
+            let index = index + 2;
+            let row = row + 1;
+        }
+
+        return;
+    }
+
+    method void drawChanges(Grid grid) {
+        var Array currentCells, nextCells;
+        var int rows, columns, stride, row, column, index;
+
+        let currentCells = grid.getCurrentGeneration();
+        let nextCells = grid.getNextGeneration();
+        let rows = grid.getRows();
+        let columns = grid.getColumns();
+        let stride = grid.getStride();
+
+        let index = stride + 1;
+        let row = 0;
+
+        while (row < rows) {
+            let column = 0;
+
+            while (column < columns) {
+                if (~(currentCells[index] = nextCells[index])) {
+                    do drawCell(row, column, nextCells[index]);
+                }
+
+                let index = index + 1;
+                let column = column + 1;
+            }
+
+            let index = index + 2;
+            let row = row + 1;
+        }
+
+        return;
+    }
+
+    method void drawCell(int row, int column, int alive) {
+        var int x, y;
+
+        let x = column * 8;
+        let y = row * 8;
+
+        if (alive = 1) {
+            do Screen.setColor(true);
+        } else {
+            do Screen.setColor(false);
+        }
+
+        do Screen.drawRectangle(x, y, x + 7, y + 7);
+
+        return;
+    }
+
+    method void drawCursorCell(int row, int column, int alive) {
+        do drawCell(row, column, 1 - alive);
+        return;
+    }
+}

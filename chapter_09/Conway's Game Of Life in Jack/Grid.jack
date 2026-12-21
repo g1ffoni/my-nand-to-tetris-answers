@@ -1,0 +1,155 @@
+class Grid {
+    field Array currentGeneration;
+    field Array nextGeneration;
+    field Array startPattern;
+    field int rows;
+    field int columns;
+    field int stride;
+    field int size;
+
+    constructor Grid new() {
+        let rows = 32;
+        let columns = 64;
+        let stride = columns + 2;
+        let size = (rows + 2) * stride;
+
+        let currentGeneration = Array.new(size);
+        let nextGeneration = Array.new(size);
+        let startPattern = Array.new(size);
+
+        do clearBuffer(currentGeneration);
+        do clearBuffer(nextGeneration);
+        do clearBuffer(startPattern);
+        return this;
+    }
+
+    method void dispose() {
+        do currentGeneration.dispose();
+        do nextGeneration.dispose();
+        do startPattern.dispose();
+        do Memory.deAlloc(this);
+        return;
+    }
+
+    method void clearBuffer(Array buffer) {
+        var int index;
+        let index = 0;
+        while (index < size) {
+            let buffer[index] = 0;
+            let index = index + 1;
+        }
+        return;
+    }
+
+    method int getCell(int row, int column) {
+        return currentGeneration[((row + 1) * stride) + column + 1];
+    }
+
+    method void setCell(int row, int column, int value) {
+        let currentGeneration[((row + 1) * stride) + column + 1] = value;
+        return;
+    }
+
+    method void toggleCell(int row, int column) {
+        var int index;
+        let index = ((row + 1) * stride) + column + 1;
+        let currentGeneration[index] = 1 - currentGeneration[index];
+        return;
+    }
+
+    method void calculateNextGeneration() {
+        var int currentRow, currentColumn, index, neighborCount;
+
+        let index = stride + 1;
+        let currentRow = 0;
+
+        while (currentRow < rows) {
+            let currentColumn = 0;
+
+            while (currentColumn < columns) {
+                let neighborCount = countLiveNeighbors(index);
+
+                if (currentGeneration[index] = 1) {
+                    if ((neighborCount = 2) | (neighborCount = 3)) {
+                        let nextGeneration[index] = 1;
+                    } else {
+                        let nextGeneration[index] = 0;
+                    }
+                } else {
+                    if (neighborCount = 3) {
+                        let nextGeneration[index] = 1;
+                    } else {
+                        let nextGeneration[index] = 0;
+                    }
+                }
+
+                let index = index + 1;
+                let currentColumn = currentColumn + 1;
+            }
+
+            let index = index + 2;
+            let currentRow = currentRow + 1;
+        }
+
+        return;
+    }
+
+    method int countLiveNeighbors(int index) {
+        return currentGeneration[index - stride - 1]
+             + currentGeneration[index - stride]
+             + currentGeneration[index - stride + 1]
+             + currentGeneration[index - 1]
+             + currentGeneration[index + 1]
+             + currentGeneration[index + stride - 1]
+             + currentGeneration[index + stride]
+             + currentGeneration[index + stride + 1];
+    }
+
+    method void swapGenerations() {
+        var Array temporary;
+        let temporary = currentGeneration;
+        let currentGeneration = nextGeneration;
+        let nextGeneration = temporary;
+        return;
+    }
+
+    method void savePattern() {
+        var int index;
+        let index = 0;
+        while (index < size) {
+            let startPattern[index] = currentGeneration[index];
+            let index = index + 1;
+        }
+        return;
+    }
+
+    method void restorePattern() {
+        var int index;
+        let index = 0;
+        while (index < size) {
+            let currentGeneration[index] = startPattern[index];
+            let index = index + 1;
+        }
+        return;
+    }
+
+    method Array getCurrentGeneration() {
+        return currentGeneration;
+    }
+
+    method Array getNextGeneration() {
+        return nextGeneration;
+    }
+
+    method int getStride() {
+        return stride;
+    }
+
+    method int getRows() {
+        return rows;
+    }
+
+    method int getColumns() {
+        return columns;
+    }
+}

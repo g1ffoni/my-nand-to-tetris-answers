@@ -1,0 +1,9 @@
+class Main {
+    function void main() {
+        var Life game;
+        let game = Life.new();
+        do game.run();
+        do game.dispose();
+        return;
+    }
+}
